@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}{% if ver_bajas %}Usuarios dados de baja{% else %}Usuarios{% endif %}{% endblock %}
+{% block contenido %}
+<h1>{% if ver_bajas %}Usuarios dados de baja{% else %}Usuarios{% endif %}</h1>
+
+<div style="display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
+  <a class="boton" href="/usuarios/nuevo">+ Nuevo usuario</a>
+  {% if ver_bajas %}
+    <a class="boton secundario" href="/usuarios">Ver usuarios activos</a>
+  {% elif bajas_count > 0 %}
+    <a class="boton secundario" href="/usuarios?ver_bajas=1">Ver bajas ({{ bajas_count }})</a>
+  {% endif %}
+</div>
+
+<form method="get" action="/usuarios" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+  {% if ver_bajas %}<input type="hidden" name="ver_bajas" value="1">{% endif %}
+  <input type="search" name="q" placeholder="Buscar por apellidos o DNI/NIE" value="{{ q }}">
+  <button class="boton" type="submit">Buscar</button>
+  {% if q %}<a class="boton secundario" href="/usuarios{% if ver_bajas %}?ver_bajas=1{% endif %}">Quitar filtro</a>{% endif %}
+</form>
+
+{% if usuarios %}
+<div style="overflow-x:auto;">
+<table>
+  <tr>
+    <th>N.º</th>
+    <th>Nombre</th>
+    <th>Apellidos</th>
+    <th>Correo</th>
+    <th>DNI / NIE</th>
+    <th>Fecha de alta</th>
+    <th>Acciones</th>
+  </tr>
+  {% for u in usuarios %}
+  <tr>
+    <td><a href="/usuarios/{{ u.id }}">{{ u.id }}</a></td>
+    <td>{{ u.nombre }}</td>
+    <td>{{ u.apellidos }}</td>
+    <td>{{ u.correo }}</td>
+    <td>{{ u.documento }}</td>
+    <td>{{ u.fecha_alta }}</td>
+    <td style="display:flex; gap:.4rem; flex-wrap:wrap;">
+      <a class="boton secundario" href="/usuarios/{{ u.id }}">Ver</a>
+      <a class="boton secundario" href="/usuarios/{{ u.id }}/editar">Editar</a>
+      {% if u.activo %}
+      <form method="post" action="/usuarios/{{ u.id }}/borrar"
+            data-confirm="¿Dar de baja a {{ u.nombre }} {{ u.apellidos }}?">
+        <button class="boton" type="submit">Dar de baja</button>
+      </form>
+      {% else %}
+      <form method="post" action="/usuarios/{{ u.id }}/reactivar">
+        <button class="boton" type="submit">Reactivar</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p>No hay usuarios{% if ver_bajas %} dados de baja{% endif %}{% if q %} que coincidan con «{{ q }}»{% endif %}.</p>
+{% endif %}
+{% endblock %}

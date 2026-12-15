@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}{{ usuario.nombre }} {{ usuario.apellidos }}{% endblock %}
+{% block contenido %}
+<p><a href="/usuarios{% if not usuario.activo %}?ver_bajas=1{% endif %}">← Volver a la lista de usuarios</a></p>
+
+{% if not usuario.activo %}
+  <p class="aviso-error">Este usuario está dado de baja.</p>
+{% endif %}
+
+<h1>{{ usuario.nombre }} {{ usuario.apellidos }}</h1>
+
+<table>
+  <tr><th>N.º</th><td>{{ usuario.id }}</td></tr>
+  <tr><th>Nombre</th><td>{{ usuario.nombre }}</td></tr>
+  <tr><th>Apellidos</th><td>{{ usuario.apellidos }}</td></tr>
+  <tr><th>Correo</th><td>{{ usuario.correo }}</td></tr>
+  <tr><th>DNI / NIE</th><td>{{ usuario.documento }}</td></tr>
+  <tr><th>Fecha de alta</th><td>{{ usuario.fecha_alta }}</td></tr>
+  <tr><th>Estado</th><td>{% if usuario.activo %}Activo{% else %}Dado de baja{% endif %}</td></tr>
+</table>
+
+<div style="margin-top:1.5rem; display:flex; gap:.8rem; flex-wrap:wrap;">
+  <a class="boton secundario" href="/usuarios/{{ usuario.id }}/editar">Editar</a>
+  {% if usuario.activo %}
+  <form method="post" action="/usuarios/{{ usuario.id }}/borrar"
+        data-confirm="¿Dar de baja a {{ usuario.nombre }} {{ usuario.apellidos }}?">
+    <button class="boton" type="submit">Dar de baja</button>
+  </form>
+  {% else %}
+  <form method="post" action="/usuarios/{{ usuario.id }}/reactivar">
+    <button class="boton" type="submit">Reactivar</button>
+  </form>
+  {% endif %}
+</div>
+
+<h2 style="margin-top:2rem;">Compras de este usuario</h2>
+{% if compras %}
+<div style="overflow-x:auto;">
+<table>
+  <tr><th>N.º</th><th>Código</th><th>Entrada</th><th>Cant.</th><th>Total</th><th>Fecha</th><th>Estado</th></tr>
+  {% for c in compras %}
+  <tr>
+    <td><a href="/compra/{{ c.id }}">{{ c.id }}</a></td>
+    <td>{{ c.codigo }}</td>
+    <td>{{ c.entrada_nombre }}</td>
+    <td>{{ c.cantidad }}</td>
+    <td>{{ "%.2f"|format(c.total) }} €</td>
+    <td>{{ c.fecha }}</td>
+    <td>{% if c.anulada %}Anulada{% else %}Válida{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p class="plazas">Este usuario todavía no ha realizado compras.</p>
+{% endif %}
+{% endblock %}
