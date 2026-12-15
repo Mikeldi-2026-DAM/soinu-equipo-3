@@ -24,7 +24,8 @@
       <a href="/#entradas" class="{% block nav_entradas %}{% endblock %}">01. ENTRADAS</a>
       <a href="/#cartel" class="{% block nav_cartel %}{% endblock %}">02. CARTEL</a>
       <a href="/#info" class="{% block nav_info %}{% endblock %}">03. INFO</a>
-      <a href="/compras" class="{% block nav_organizador %}{% endblock %}">04. ORGANIZADOR</a>
+      <a href="/usuarios" class="{% block nav_usuarios %}{% endblock %}">04. USUARIOS</a>
+      <a href="/compras" class="{% block nav_organizador %}{% endblock %}">05. ORGANIZADOR</a>
     </nav>
 
     <div class="peripheral-status">
@@ -57,6 +58,14 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script defer src="/static/js/motion.js"></script>
   <script defer src="/static/dni.js"></script>
+  <script>
+    document.addEventListener("submit", (e) => {
+      const msg = e.target.dataset.confirm;
+      if (msg && !confirm(msg)) {
+        e.preventDefault();
+      }
+    });
+  </script>
 </body>
 
 </html>

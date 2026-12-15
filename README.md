@@ -1,6 +1,6 @@
 # SOINU · Web de venta de entradas
 
-Proyecto semanal de 2.º DAM. Parte del muro de clase (FastAPI + Jinja2, bloque 4) y lo convierte en la web donde se compran las entradas del festival SOINU. Los datos están en memoria, así que se pierden al reiniciar el servidor.
+Proyecto semanal de 2.º DAM. Parte del muro de clase (FastAPI + Jinja2 + SQLite) y lo convierte en la web donde se compran las entradas del festival SOINU y se gestionan los usuarios de la web. Los datos se guardan en SQLite (`soinu.db`, que se crea automáticamente al arrancar).
 
 ## Cómo se arranca
 
@@ -43,7 +43,8 @@ uvicorn main:app --reload
 - `entrada_id` y `entrada_nombre`: tipo comprado. El nombre se guarda para que la compra se lea sola.
 - `cantidad`, `precio_unidad` y `total`.
 - `fecha`: fecha y hora de la compra.
-- `nombre` y `correo` del comprador. **No se pide DNI**: para entrar basta con el código y el correo sirve para enviar la entrada, así que el DNI no hace falta y no se pide.
+- `nombre`, `correo` y `documento` (DNI o NIE en mayúsculas) del comprador. Se valida en navegador (`static/dni.js`) y en servidor (`documento_valido()`).
+- `usuario_id`: referencia opcional (`FOREIGN KEY`) al usuario registrado cuando coincide o se selecciona al comprar.
 - `anulada`: `true` si se ha anulado.
 
 ### Reglas
@@ -80,6 +81,24 @@ Ejemplo de cuerpo para `POST /api/compras`:
 - `/compra/{id}`: confirmación con el resumen, el total y el código. Recargarla no repite la compra.
 - `/compras`: listado para el organizador, con buscador por correo y total recaudado.
 
+## Usuarios
+
+### Datos de cada usuario
+
+- `id`: identificador numérico autoincremental.
+- `nombre` y `apellidos`: obligatorios, no pueden quedar vacíos.
+- `correo`: obligatorio y único (`UNIQUE`); se guarda en minúsculas.
+- `documento`: DNI o NIE obligatorio y único (`UNIQUE`); se guarda en mayúsculas y sin espacios. Se valida tanto en el navegador (`static/dni.js` con `data-dni`) como en el servidor.
+- `fecha_alta`: fecha y hora ISO (`YYYY-MM-DDTHH:MM:SS`) puesta por el servidor al crear el usuario.
+- `activo`: `1` si el usuario está activo y `0` si se ha dado de baja (baja lógica).
+
+### Reglas de usuarios
+
+1. **Qué no se puede repetir**: ni `correo` ni `documento`. SQLite lo garantiza con `UNIQUE` y el servidor captura `sqlite3.IntegrityError` para mostrar el aviso sin errores 500.
+2. **Qué se puede modificar y qué no**: al editar se pueden cambiar `nombre`, `apellidos`, `correo` y `documento`; nunca se cambian `id` ni `fecha_alta`.
+3. **Qué es una baja**: baja lógica (`activo = 0`). El usuario desaparece de la lista principal de activos y puede reactivarse desde la vista de dados de baja.
+4. **Rutas**: `GET /usuarios` (con buscador por apellidos o documento), `GET/POST /usuarios/nuevo`, `GET /usuarios/{id}`, `GET/POST /usuarios/{id}/editar`, `POST /usuarios/{id}/borrar` y `POST /usuarios/{id}/reactivar`.
+
 ## Qué he ampliado (si sobra tiempo)
 
 - [x] Página con todas las compras y buscador por correo (`/compras`).
@@ -89,7 +108,7 @@ Ejemplo de cuerpo para `POST /api/compras`:
 
 ---
 
-# soinu-equipo-3
+## Equipo (soinu-equipo-3)
 
 ## Deiner
 - Se me da bien: programar.

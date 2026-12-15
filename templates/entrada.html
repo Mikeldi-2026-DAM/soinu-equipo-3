@@ -56,6 +56,24 @@
       {% endif %}
 
       <form class="editorial-form" method="post" action="/entradas/{{ entrada.id }}/comprar">
+        {% if usuarios %}
+        <div class="field-group">
+          <label class="field-label" for="usuario_id">Usuario registrado (opcional)</label>
+          <select id="usuario_id" class="editorial-input" name="usuario_id">
+            <option value="">-- Comprar sin usuario o rellenar a mano --</option>
+            {% for u in usuarios %}
+              <option value="{{ u.id }}"
+                      data-nombre="{{ u.nombre }} {{ u.apellidos }}"
+                      data-correo="{{ u.correo }}"
+                      data-documento="{{ u.documento }}"
+                      {% if valores.usuario_id|string == u.id|string %}selected{% endif %}>
+                {{ u.apellidos }}, {{ u.nombre }} ({{ u.documento }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+
         <div class="field-group">
           <label class="field-label" for="campo-cantidad">Cantidad (1 — {{ [entrada.max_por_compra, entrada.plazas_libres]|min }})</label>
           <input
@@ -71,9 +89,9 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="campo-nombre">Nombre y apellidos</label>
+          <label class="field-label" for="nombre">Nombre y apellidos</label>
           <input
-            id="campo-nombre"
+            id="nombre"
             class="editorial-input"
             type="text"
             name="nombre"
@@ -85,15 +103,30 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="campo-correo">Correo electrónico</label>
+          <label class="field-label" for="correo">Correo electrónico</label>
           <input
-            id="campo-correo"
+            id="correo"
             class="editorial-input"
             type="email"
             name="correo"
             maxlength="100"
             placeholder="nombre@dominio.com"
             value="{{ valores.correo or '' }}"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="documento">DNI o NIE</label>
+          <input
+            id="documento"
+            class="editorial-input"
+            type="text"
+            name="documento"
+            data-dni
+            maxlength="9"
+            placeholder="Ej. 12345678Z"
+            value="{{ valores.documento or '' }}"
             required
           >
         </div>
@@ -108,6 +141,23 @@
           </a>
         </div>
       </form>
+
+      {% if usuarios %}
+      <script>
+        const selUsuario = document.getElementById("usuario_id");
+        if (selUsuario) {
+          selUsuario.addEventListener("change", () => {
+            const opt = selUsuario.options[selUsuario.selectedIndex];
+            if (!opt.value) return;
+            document.getElementById("nombre").value = opt.dataset.nombre || "";
+            document.getElementById("correo").value = opt.dataset.correo || "";
+            const docInput = document.getElementById("documento");
+            docInput.value = opt.dataset.documento || "";
+            docInput.dispatchEvent(new Event("input"));
+          });
+        }
+      </script>
+      {% endif %}
     {% endif %}
   </div>
 </section>

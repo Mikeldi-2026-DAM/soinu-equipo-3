@@ -42,7 +42,16 @@
             <tr><th>Cantidad</th><td>{{ compra.cantidad }}</td></tr>
             <tr><th>Precio por entrada</th><td>{{ "%.2f"|format(compra.precio_unidad) }} €</td></tr>
             <tr><th>Total</th><td><strong>{{ "%.2f"|format(compra.total) }} €</strong></td></tr>
-            <tr><th>Comprador</th><td>{{ compra.nombre }}</td></tr>
+            <tr>
+              <th>Comprador</th>
+              <td>
+                {{ compra.nombre }}
+                {% if usuario %}
+                  (<a class="back-link" href="/usuarios/{{ usuario.id }}">ver usuario</a>)
+                {% endif %}
+              </td>
+            </tr>
+            <tr><th>DNI / NIE</th><td><span class="mono-meta">{{ compra.documento }}</span></td></tr>
             <tr><th>Correo</th><td>{{ compra.correo }}</td></tr>
             <tr><th>Fecha</th><td>{{ compra.fecha }}</td></tr>
           </tbody>

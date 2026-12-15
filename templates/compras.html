@@ -5,7 +5,7 @@
 {% block contenido %}
 <section class="inner-header">
   <div>
-    <span class="section-kicker">04 / CONSOLA DE ORGANIZADOR</span>
+    <span class="section-kicker">05 / CONSOLA DE ORGANIZADOR</span>
     <h1 class="inner-title">REGISTRO DE COMPRAS</h1>
   </div>
   <a class="stamp-btn stamp-btn--secondary" href="/">
@@ -60,6 +60,7 @@
           <th>Cant.</th>
           <th>Total</th>
           <th>Comprador</th>
+          <th>DNI / NIE</th>
           <th>Correo</th>
           <th>Fecha</th>
           <th>Estado</th>
@@ -74,6 +75,7 @@
           <td>{{ c.cantidad }}</td>
           <td><strong>{{ "%.2f"|format(c.total) }} €</strong></td>
           <td>{{ c.nombre }}</td>
+          <td><span class="mono-meta">{{ c.documento }}</span></td>
           <td>{{ c.correo }}</td>
           <td><span class="mono-meta">{{ c.fecha }}</span></td>
           <td>
