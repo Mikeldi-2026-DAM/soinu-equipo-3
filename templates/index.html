@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block titulo %}Entradas{% endblock %}
+{% block nav_entradas %}is-active{% endblock %}
+
+{% block contenido %}
+<!-- 00 · HERO PÓSTER BRUTALISTA + COLLAGE PARALLAX -->
+<section class="hero-editorial">
+  <div class="hero-top-strip">
+    <span class="mono-tag mono-tag--cobalt">EDICIÓN 04 · SÁBADO &amp; DOMINGO</span>
+    <span class="mono-meta">ZORROTZAURRE · BILBAO · 17:00—CIERRE</span>
+    <span class="mono-tag">AFORO TOTAL · 325 PLAZAS</span>
+  </div>
+
+  <div class="hero-title-wrap">
+    <h1 class="hero-display">
+      <span class="hero-display-line" data-hero-line>SOINU</span>
+      <span class="hero-display-line" data-hero-line>SONIDO CRUDO</span>
+    </h1>
+
+    <div class="hero-display-sub">
+      <p class="hero-manifesto-lead">
+        Dos noches de música electrónica, post-punk y experimentación sonora.
+        Venta directa desde taquilla propia: sin gastos de gestión, con código único en puerta.
+      </p>
+      <a class="stamp-btn" href="#entradas">
+        <span>VER MODALIDADES</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-collage" aria-hidden="true">
+    <div class="collage-piece collage-piece--poster" data-speed="-0.14">
+      <span class="mono-meta" style="color: var(--yellow);">LÁMINA 01 / RECINTO</span>
+      <p class="poster-cutout">17:00<br>CIERRE</p>
+      <span class="mono-meta" style="color: var(--chalk-muted);">ESCENARIO PRINCIPAL + NAVE 02</span>
+      <div class="poster-halftone"></div>
+    </div>
+
+    <div class="collage-piece collage-piece--wave" data-speed="0.16">
+      <span class="mono-meta">LÁMINA 02 / SEÑAL</span>
+      <svg class="poster-svg-wave" viewBox="0 0 320 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 38 H28 L38 14 L48 62 L58 22 L68 56 L78 8 L90 68 L102 26 L112 48 L124 38 H158 L168 10 L178 66 L190 18 L202 58 L212 28 L224 44 L234 38 H320" stroke="#F4F3EF" stroke-width="2.2"/>
+      </svg>
+      <span class="mono-meta">SISTEMA ANALÓGICO · 44.1 KHZ</span>
+    </div>
+
+    <div class="collage-piece collage-piece--stamp" data-speed="-0.22">
+      <span class="mono-meta">LÁMINA 03 / ACCESO</span>
+      <p style="margin:0; font-size:1.35rem; font-weight:700; letter-spacing:-0.03em; line-height:1.05; text-transform:uppercase;">
+        PULSERA ÚNICA<br>REENTRADA LIBRE
+      </p>
+      <span class="mono-meta">CÓDIGO SOINU-XXXXXX</span>
+    </div>
+  </div>
+</section>
+
+<!-- 01 · SELECCIÓN DE ENTRADAS TIPO MANIFIESTO -->
+<section id="entradas" class="editorial-split">
+  <aside class="editorial-aside">
+    <div class="editorial-sticky">
+      <span class="section-kicker">01 / TAQUILLA DIRECTA</span>
+      <h2 class="section-heading">ENTRADAS DISPONIBLES</h2>
+      <p class="aside-note">
+        Elige tu modalidad. El stock se descuenta en tiempo real y el total lo calcula siempre el servidor.
+      </p>
+      <div>
+        <span class="mono-tag mono-tag--yellow">SIN COMISIONES</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="editorial-body">
+    <div class="ticket-manifest-list">
+      {% for e in entradas %}
+      <article
+        class="ticket-row {% if e.plazas_libres == 0 %}is-soldout{% endif %}"
+        data-reveal
+        data-title="{{ e.nombre }}"
+        data-detail="{{ e.detalle }}"
+        data-stock="Quedan {{ e.plazas_libres }} de {{ e.plazas_totales }}"
+        data-max="Máximo {{ e.max_por_compra }} por compra"
+      >
+        <div class="ticket-index">0{{ loop.index }} /</div>
+
+        <div class="ticket-main">
+          <h3 class="ticket-title">{{ e.nombre }}</h3>
+          <p class="ticket-desc">{{ e.descripcion }}</p>
+          <div class="ticket-extra">
+            {{ e.detalle }} · Máx. {{ e.max_por_compra }} por compra
+          </div>
+        </div>
+
+        <div class="ticket-metrics">
+          <span class="ticket-price">{{ "%.2f"|format(e.precio) }} €</span>
+          {% if e.plazas_libres == 0 %}
+            <span class="mono-tag">Agotada</span>
+          {% else %}
+            <span class="ticket-stock">Quedan {{ e.plazas_libres }} de {{ e.plazas_totales }}</span>
+          {% endif %}
+        </div>
+
+        <div class="ticket-action">
+          {% if e.plazas_libres == 0 %}
+            <button class="stamp-btn is-disabled" type="button" disabled>
+              <span>AGOTADA</span>
+            </button>
+          {% else %}
+            <a class="stamp-btn" href="/entradas/{{ e.id }}">
+              <span>COMPRAR ENTRADA</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 02 · CARTEL Y MANIFIESTO (BLOQUE NOCTURNO DE ALTO CONTRASTE) -->
+<section id="cartel" class="editorial-split editorial-split--dark">
+  <aside class="editorial-aside">
+    <div class="editorial-sticky">
+      <span class="section-kicker">02 / CARTEL &amp; ARCHIVO</span>
+      <h2 class="section-heading">PROGRAMA SONORO</h2>
+      <p class="aside-note">
+        Dos jornadas de directo y sesiones extendidas en nave industrial con aforo controlado.
+      </p>
+    </div>
+  </aside>
+
+  <div class="editorial-body">
+    <div class="lineup-grid">
+      <div class="lineup-day" data-reveal>
+        <span class="mono-tag mono-tag--yellow">SÁBADO · 17:00—CIERRE</span>
+        <ul class="lineup-artists">
+          <li><span class="artist-name">KALT &amp; MAREA</span><span class="artist-slot">18:30 · NAVE 01</span></li>
+          <li><span class="artist-name">VÉRTICE POLAR</span><span class="artist-slot">20:15 · PRINCIPAL</span></li>
+          <li><span class="artist-name">HUTSUNEA LIVE</span><span class="artist-slot">22:30 · PRINCIPAL</span></li>
+          <li><span class="artist-name">CINTA NEGRA (AV)</span><span class="artist-slot">00:45 · NAVE 02</span></li>
+        </ul>
+      </div>
+
+      <div class="lineup-day" data-reveal>
+        <span class="mono-tag mono-tag--cobalt">DOMINGO · 17:00—CIERRE</span>
+        <ul class="lineup-artists">
+          <li><span class="artist-name">ORBITAL BASQUE</span><span class="artist-slot">18:00 · NAVE 02</span></li>
+          <li><span class="artist-name">NORMA CERO</span><span class="artist-slot">20:00 · PRINCIPAL</span></li>
+          <li><span class="artist-name">SUBTERRÁNEO 94</span><span class="artist-slot">22:15 · PRINCIPAL</span></li>
+          <li><span class="artist-name">CIERRE COLECTIVO</span><span class="artist-slot">00:30 · NAVE 01</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="manifesto-band" data-reveal>
+      <p class="manifesto-quote">
+        «Diseñado para escucharse de pie, sin pantallas gigantes ni intermediarios entre quien toca y quien entra.»
+      </p>
+      <div class="manifesto-specs">
+        <span class="mono-meta">01 · PULSERA CON REENTRADA PERMITIDA</span>
+        <span class="mono-meta">02 · PLATAFORMA ACCESIBLE FRENTE AL ESCENARIO</span>
+        <span class="mono-meta">03 · VALIDACIÓN EN PUERTA CON CÓDIGO SOINU</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · INFORMACIÓN PRÁCTICA -->
+<section id="info" class="editorial-split">
+  <aside class="editorial-aside">
+    <div class="editorial-sticky">
+      <span class="section-kicker">03 / GUÍA DE ACCESO</span>
+      <h2 class="section-heading">REGLAS CLARAS</h2>
+      <p class="aside-note">
+        Sin letra pequeña. Todo lo que necesitas saber antes de confirmar tu compra.
+      </p>
+    </div>
+  </aside>
+
+  <div class="editorial-body">
+    <div class="info-grid">
+      <div class="info-cell" data-reveal>
+        <span class="mono-tag">01 · ACCESO</span>
+        <h3>SIN DNI EN PUERTA</h3>
+        <p>Al terminar la compra obtienes un código único (ej. SOINU-3F9A2C). Enséñalo en la entrada junto a tu correo de confirmación.</p>
+      </div>
+      <div class="info-cell" data-reveal>
+        <span class="mono-tag">02 · ACOMPAÑANTE</span>
+        <h3>ENTRADA ADAPTADA</h3>
+        <p>La modalidad Adaptada incluye sitio en la plataforma elevada y acceso gratuito para un acompañante sin necesidad de reservar otra plaza.</p>
+      </div>
+      <div class="info-cell" data-reveal>
+        <span class="mono-tag">03 · ANULACIÓN</span>
+        <h3>DEVOLUCIÓN DE PLAZAS</h3>
+        <p>Si anulas una compra desde su resguardo, las plazas vuelven automáticamente al inventario general en tiempo real.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISTA PREVIA FLOTANTE EN HOVER (SOLO ESCRITORIO) -->
+<div id="ticket-preview" class="floating-preview" aria-hidden="true">
+  <div class="floating-preview__kicker">FICHA TÉCNICA · PREVISUALIZACIÓN</div>
+  <h4 class="floating-preview__title" data-preview-title></h4>
+  <p class="floating-preview__detail" data-preview-detail></p>
+  <div class="floating-preview__foot">
+    <span data-preview-stock></span>
+    <span data-preview-max></span>
+  </div>
+</div>
+{% endblock %}

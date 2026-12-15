@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titulo %}Compra {{ compra.codigo }}{% endblock %}
+
+{% block contenido %}
+<section class="inner-header">
+  <div>
+    <a class="back-link" href="/">← VOLVER A LAS ENTRADAS</a>
+    <h1 class="inner-title">COMPRA N.º {{ compra.id }}</h1>
+  </div>
+  {% if compra.anulada %}
+    <span class="mono-tag">ESTADO · ANULADA</span>
+  {% else %}
+    <span class="mono-tag mono-tag--yellow">ESTADO · CONFIRMADA</span>
+  {% endif %}
+</section>
+
+<section class="inner-grid">
+  <div class="inner-panel inner-panel--bordered">
+    {% if compra.anulada %}
+      <div class="notice-box notice-box--error">
+        Esta compra está anulada. Las plazas se han devuelto al inventario disponible.
+      </div>
+    {% else %}
+      <div class="notice-box notice-box--ok">
+        ¡Compra confirmada! Guarda este código único para presentarlo en el acceso del festival.
+      </div>
+    {% endif %}
+
+    <div class="ticket-stub">
+      <div class="ticket-stub__head">
+        <div>
+          <span class="mono-meta" style="color: var(--chalk-muted); display:block;">CÓDIGO DE ACCESO EN PUERTA</span>
+          <span class="ticket-code">{{ compra.codigo }}</span>
+        </div>
+        <span class="mono-tag mono-tag--yellow">SOINU · BILBAO</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="editorial-table">
+          <tbody>
+            <tr><th>Entrada</th><td><strong>{{ compra.entrada_nombre }}</strong></td></tr>
+            <tr><th>Cantidad</th><td>{{ compra.cantidad }}</td></tr>
+            <tr><th>Precio por entrada</th><td>{{ "%.2f"|format(compra.precio_unidad) }} €</td></tr>
+            <tr><th>Total</th><td><strong>{{ "%.2f"|format(compra.total) }} €</strong></td></tr>
+            <tr><th>Comprador</th><td>{{ compra.nombre }}</td></tr>
+            <tr><th>Correo</th><td>{{ compra.correo }}</td></tr>
+            <tr><th>Fecha</th><td>{{ compra.fecha }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="inner-panel">
+    <span class="section-kicker">GESTIÓN DEL RESGUARDO</span>
+    <h2 style="margin:0.5rem 0 0.75rem; font-size:1.6rem; letter-spacing:-0.03em; text-transform:uppercase;">
+      ACCIONES DISPONIBLES
+    </h2>
+    <p style="color: var(--ink-muted); max-width: 40ch; margin: 0 0 1.5rem;">
+      Recargar esta página no repite la operación. Si necesitas liberar tus plazas, puedes anular la compra directamente.
+    </p>
+
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+      <a class="stamp-btn stamp-btn--secondary" href="/">
+        <span>VOLVER A LAS ENTRADAS</span>
+      </a>
+
+      {% if not compra.anulada %}
+      <form method="post" action="/compra/{{ compra.id }}/anular" style="margin:0;">
+        <button class="stamp-btn stamp-btn--danger" type="submit">
+          <span>ANULAR COMPRA</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

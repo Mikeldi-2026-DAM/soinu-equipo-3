@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<section class="inner-header">
+  <div>
+    <span class="section-kicker">ERROR DE ARCHIVO</span>
+    <h1 class="inner-title">{{ titulo }}</h1>
+  </div>
+</section>
+
+<section class="inner-panel">
+  <div class="notice-box notice-box--error" style="max-width:560px;">
+    {{ mensaje }}
+  </div>
+  <a class="stamp-btn stamp-btn--secondary" href="/">
+    <span>VOLVER A LAS ENTRADAS</span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a>
+</section>
+{% endblock %}

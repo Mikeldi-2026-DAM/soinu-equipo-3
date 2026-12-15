@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titulo %}Compras{% endblock %}
+{% block nav_organizador %}is-active{% endblock %}
+
+{% block contenido %}
+<section class="inner-header">
+  <div>
+    <span class="section-kicker">04 / CONSOLA DE ORGANIZADOR</span>
+    <h1 class="inner-title">REGISTRO DE COMPRAS</h1>
+  </div>
+  <a class="stamp-btn stamp-btn--secondary" href="/">
+    <span>VER PORTADA</span>
+  </a>
+</section>
+
+<section class="kpi-strip">
+  <div class="kpi-cell">
+    <span class="mono-meta" style="color: var(--ink-muted);">OPERACIONES REGISTRADAS</span>
+    <p class="kpi-value">{{ total_compras }}</p>
+  </div>
+  <div class="kpi-cell">
+    <span class="mono-meta" style="color: var(--ink-muted);">TOTAL RECAUDADO (SIN ANULADAS)</span>
+    <p class="kpi-value">{{ "%.2f"|format(recaudado) }} €</p>
+  </div>
+  <div class="kpi-cell">
+    <span class="mono-meta" style="color: var(--ink-muted);">RESULTADOS VISIBLES</span>
+    <p class="kpi-value">{{ compras|length }}</p>
+  </div>
+</section>
+
+<form class="search-bar" method="get" action="/compras">
+  <input
+    class="editorial-input"
+    type="search"
+    name="correo"
+    placeholder="Filtrar por correo electrónico..."
+    value="{{ correo }}"
+    aria-label="Buscar por correo"
+  >
+  <button class="stamp-btn" type="submit">
+    <span>BUSCAR</span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </button>
+  {% if correo %}
+    <a class="stamp-btn stamp-btn--secondary" href="/compras">
+      <span>QUITAR FILTRO</span>
+    </a>
+  {% endif %}
+</form>
+
+<section>
+  {% if compras %}
+  <div class="table-wrap">
+    <table class="editorial-table">
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Código</th>
+          <th>Entrada</th>
+          <th>Cant.</th>
+          <th>Total</th>
+          <th>Comprador</th>
+          <th>Correo</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in compras %}
+        <tr>
+          <td><a class="back-link" href="/compra/{{ c.id }}">#{{ c.id }}</a></td>
+          <td><span class="mono-meta">{{ c.codigo }}</span></td>
+          <td>{{ c.entrada_nombre }}</td>
+          <td>{{ c.cantidad }}</td>
+          <td><strong>{{ "%.2f"|format(c.total) }} €</strong></td>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.correo }}</td>
+          <td><span class="mono-meta">{{ c.fecha }}</span></td>
+          <td>
+            {% if c.anulada %}
+              <span class="mono-tag">Anulada</span>
+            {% else %}
+              <span class="mono-tag mono-tag--yellow">Válida</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="inner-panel">
+    <div class="notice-box" style="margin-bottom:0;">
+      No hay compras{% if correo %} con el correo «{{ correo }}»{% endif %}.
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
