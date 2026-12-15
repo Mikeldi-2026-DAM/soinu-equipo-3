@@ -19,18 +19,54 @@
   {% endif %}
 
   <form class="compra" method="post" action="/entradas/{{ entrada.id }}/comprar">
+    {% if usuarios %}
+    <label for="usuario_id">Usuario registrado (opcional)
+      <select id="usuario_id" name="usuario_id">
+        <option value="">-- Comprar sin usuario o rellenar a mano --</option>
+        {% for u in usuarios %}
+          <option value="{{ u.id }}"
+                  data-nombre="{{ u.nombre }} {{ u.apellidos }}"
+                  data-correo="{{ u.correo }}"
+                  data-documento="{{ u.documento }}"
+                  {% if valores.usuario_id|string == u.id|string %}selected{% endif %}>
+            {{ u.apellidos }}, {{ u.nombre }} ({{ u.documento }})
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endif %}
     <label>Cantidad
       <input type="number" name="cantidad" min="1"
              max="{{ [entrada.max_por_compra, entrada.plazas_libres]|min }}"
              value="{{ valores.cantidad or 1 }}" required>
     </label>
     <label>Nombre y apellidos
-      <input type="text" name="nombre" maxlength="60" value="{{ valores.nombre or '' }}" required>
+      <input id="nombre" type="text" name="nombre" maxlength="60" value="{{ valores.nombre or '' }}" required>
     </label>
     <label>Correo electrónico
-      <input type="email" name="correo" maxlength="100" value="{{ valores.correo or '' }}" required>
+      <input id="correo" type="email" name="correo" maxlength="100" value="{{ valores.correo or '' }}" required>
+    </label>
+    <label for="documento">DNI o NIE
+      <input id="documento" type="text" name="documento" data-dni required maxlength="9"
+             value="{{ valores.documento or '' }}">
     </label>
     <button class="boton" type="submit">Comprar</button>
   </form>
+  {% if usuarios %}
+  <script>
+    const selUsuario = document.getElementById("usuario_id");
+    if (selUsuario) {
+      selUsuario.addEventListener("change", () => {
+        const opt = selUsuario.options[selUsuario.selectedIndex];
+        if (!opt.value) return;
+        document.getElementById("nombre").value = opt.dataset.nombre || "";
+        document.getElementById("correo").value = opt.dataset.correo || "";
+        const docInput = document.getElementById("documento");
+        docInput.value = opt.dataset.documento || "";
+        docInput.dispatchEvent(new Event("input"));
+      });
+    }
+  </script>
+  {% endif %}
 {% endif %}
 {% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}{% if editando %}Editar usuario{% else %}Nuevo usuario{% endif %}{% endblock %}
+{% block contenido %}
+<p><a href="{% if editando and usuario.id %}/usuarios/{{ usuario.id }}{% else %}/usuarios{% endif %}">← Volver</a></p>
+<h1>{% if editando %}Editar usuario{% else %}Nuevo usuario{% endif %}</h1>
+
+{% if error %}
+  <p class="aviso-error">{{ error }}</p>
+{% endif %}
+
+<form class="compra" method="post"
+      action="{% if editando %}/usuarios/{{ usuario.id }}/editar{% else %}/usuarios/nuevo{% endif %}">
+  <label for="nombre">Nombre
+    <input id="nombre" type="text" name="nombre" maxlength="60"
+           value="{{ usuario.nombre if usuario else '' }}" required>
+  </label>
+  <label for="apellidos">Apellidos
+    <input id="apellidos" type="text" name="apellidos" maxlength="100"
+           value="{{ usuario.apellidos if usuario else '' }}" required>
+  </label>
+  <label for="correo">Correo electrónico
+    <input id="correo" type="email" name="correo" maxlength="100"
+           value="{{ usuario.correo if usuario else '' }}" required>
+  </label>
+  <label for="documento">DNI o NIE
+    <input id="documento" type="text" name="documento" data-dni required maxlength="9"
+           value="{{ usuario.documento if usuario else '' }}">
+  </label>
+  <button class="boton" type="submit">{% if editando %}Guardar cambios{% else %}Dar de alta{% endif %}</button>
+</form>
+{% endblock %}

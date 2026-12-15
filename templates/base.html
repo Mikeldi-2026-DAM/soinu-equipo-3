@@ -52,7 +52,7 @@
     .boton:disabled { background: var(--borde); cursor: not-allowed; }
     form.compra { display: grid; gap: .8rem; max-width: 420px; }
     label { display: grid; gap: .25rem; font-weight: 600; }
-    input {
+    input, select {
       padding: .55rem; border-radius: 8px; border: 1px solid var(--borde);
       background: #11111a; color: var(--texto); font-size: 1rem;
     }
@@ -75,6 +75,7 @@
     <a class="logo" href="/">SOINU</a>
     <nav>
       <a href="/">Entradas</a>
+      <a href="/usuarios">Usuarios</a>
       <a href="/compras">Organizador</a>
     </nav>
   </header>
@@ -82,5 +83,14 @@
     {% block contenido %}{% endblock %}
   </main>
   <footer>SOINU · Festival de música · Proyecto de 2.º DAM</footer>
+  <script src="/static/dni.js"></script>
+  <script>
+    document.addEventListener("submit", (e) => {
+      const msg = e.target.dataset.confirm;
+      if (msg && !confirm(msg)) {
+        e.preventDefault();
+      }
+    });
+  </script>
 </body>
 </html>

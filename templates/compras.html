@@ -13,7 +13,7 @@
 {% if compras %}
 <div style="overflow-x:auto;">
 <table>
-  <tr><th>N.º</th><th>Código</th><th>Entrada</th><th>Cant.</th><th>Total</th><th>Comprador</th><th>Correo</th><th>Fecha</th><th>Estado</th></tr>
+  <tr><th>N.º</th><th>Código</th><th>Entrada</th><th>Cant.</th><th>Total</th><th>Comprador</th><th>DNI / NIE</th><th>Correo</th><th>Fecha</th><th>Estado</th></tr>
   {% for c in compras %}
   <tr>
     <td><a href="/compra/{{ c.id }}">{{ c.id }}</a></td>
@@ -22,6 +22,7 @@
     <td>{{ c.cantidad }}</td>
     <td>{{ "%.2f"|format(c.total) }} €</td>
     <td>{{ c.nombre }}</td>
+    <td>{{ c.documento }}</td>
     <td>{{ c.correo }}</td>
     <td>{{ c.fecha }}</td>
     <td>{% if c.anulada %}Anulada{% else %}Válida{% endif %}</td>
