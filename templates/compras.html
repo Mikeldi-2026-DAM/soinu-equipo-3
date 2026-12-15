@@ -1,35 +1,99 @@
 {% extends "base.html" %}
 {% block titulo %}Compras{% endblock %}
-{% block contenido %}
-<h1>Compras (organizador)</h1>
-<p class="plazas">{{ total_compras }} compras · recaudado {{ "%.2f"|format(recaudado) }} € (sin contar anuladas)</p>
+{% block nav_organizador %}is-active{% endblock %}
 
-<form method="get" action="/compras" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem;">
-  <input type="search" name="correo" placeholder="Buscar por correo" value="{{ correo }}">
-  <button class="boton" type="submit">Buscar</button>
-  {% if correo %}<a class="boton secundario" href="/compras">Quitar filtro</a>{% endif %}
+{% block contenido %}
+<section class="inner-header">
+  <div>
+    <span class="section-kicker">04 / CONSOLA DE ORGANIZADOR</span>
+    <h1 class="inner-title">REGISTRO DE COMPRAS</h1>
+  </div>
+  <a class="stamp-btn stamp-btn--secondary" href="/">
+    <span>VER PORTADA</span>
+  </a>
+</section>
+
+<section class="kpi-strip">
+  <div class="kpi-cell">
+    <span class="mono-meta" style="color: var(--ink-muted);">OPERACIONES REGISTRADAS</span>
+    <p class="kpi-value">{{ total_compras }}</p>
+  </div>
+  <div class="kpi-cell">
+    <span class="mono-meta" style="color: var(--ink-muted);">TOTAL RECAUDADO (SIN ANULADAS)</span>
+    <p class="kpi-value">{{ "%.2f"|format(recaudado) }} €</p>
+  </div>
+  <div class="kpi-cell">
+    <span class="mono-meta" style="color: var(--ink-muted);">RESULTADOS VISIBLES</span>
+    <p class="kpi-value">{{ compras|length }}</p>
+  </div>
+</section>
+
+<form class="search-bar" method="get" action="/compras">
+  <input
+    class="editorial-input"
+    type="search"
+    name="correo"
+    placeholder="Filtrar por correo electrónico..."
+    value="{{ correo }}"
+    aria-label="Buscar por correo"
+  >
+  <button class="stamp-btn" type="submit">
+    <span>BUSCAR</span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </button>
+  {% if correo %}
+    <a class="stamp-btn stamp-btn--secondary" href="/compras">
+      <span>QUITAR FILTRO</span>
+    </a>
+  {% endif %}
 </form>
 
-{% if compras %}
-<div style="overflow-x:auto;">
-<table>
-  <tr><th>N.º</th><th>Código</th><th>Entrada</th><th>Cant.</th><th>Total</th><th>Comprador</th><th>Correo</th><th>Fecha</th><th>Estado</th></tr>
-  {% for c in compras %}
-  <tr>
-    <td><a href="/compra/{{ c.id }}">{{ c.id }}</a></td>
-    <td>{{ c.codigo }}</td>
-    <td>{{ c.entrada_nombre }}</td>
-    <td>{{ c.cantidad }}</td>
-    <td>{{ "%.2f"|format(c.total) }} €</td>
-    <td>{{ c.nombre }}</td>
-    <td>{{ c.correo }}</td>
-    <td>{{ c.fecha }}</td>
-    <td>{% if c.anulada %}Anulada{% else %}Válida{% endif %}</td>
-  </tr>
-  {% endfor %}
-</table>
-</div>
-{% else %}
-<p>No hay compras{% if correo %} con ese correo{% endif %}.</p>
-{% endif %}
+<section>
+  {% if compras %}
+  <div class="table-wrap">
+    <table class="editorial-table">
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Código</th>
+          <th>Entrada</th>
+          <th>Cant.</th>
+          <th>Total</th>
+          <th>Comprador</th>
+          <th>Correo</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in compras %}
+        <tr>
+          <td><a class="back-link" href="/compra/{{ c.id }}">#{{ c.id }}</a></td>
+          <td><span class="mono-meta">{{ c.codigo }}</span></td>
+          <td>{{ c.entrada_nombre }}</td>
+          <td>{{ c.cantidad }}</td>
+          <td><strong>{{ "%.2f"|format(c.total) }} €</strong></td>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.correo }}</td>
+          <td><span class="mono-meta">{{ c.fecha }}</span></td>
+          <td>
+            {% if c.anulada %}
+              <span class="mono-tag">Anulada</span>
+            {% else %}
+              <span class="mono-tag mono-tag--yellow">Válida</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="inner-panel">
+    <div class="notice-box" style="margin-bottom:0;">
+      No hay compras{% if correo %} con el correo «{{ correo }}»{% endif %}.
+    </div>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

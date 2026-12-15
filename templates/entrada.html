@@ -1,36 +1,114 @@
 {% extends "base.html" %}
 {% block titulo %}{{ entrada.nombre }}{% endblock %}
+{% block nav_entradas %}is-active{% endblock %}
+
 {% block contenido %}
-<p><a href="/">← Volver a las entradas</a></p>
-<h1>{{ entrada.nombre }}</h1>
-<p>{{ entrada.detalle }}</p>
-<p class="precio">{{ "%.2f"|format(entrada.precio) }} € <small class="plazas">por entrada</small></p>
+<section class="inner-header">
+  <div>
+    <a class="back-link" href="/#entradas">← VOLVER A LAS ENTRADAS</a>
+    <h1 class="inner-title">{{ entrada.nombre }}</h1>
+  </div>
+  <span class="mono-tag mono-tag--cobalt">MODALIDAD #0{{ entrada.id }}</span>
+</section>
 
-{% if entrada.plazas_libres == 0 %}
-  <p class="etiqueta-agotada">Agotada</p>
-  <button class="boton" disabled>Comprar</button>
-{% else %}
-  <p class="plazas">Quedan {{ entrada.plazas_libres }} de {{ entrada.plazas_totales }} ·
-     máximo {{ entrada.max_por_compra }} por compra</p>
+<section class="inner-grid">
+  <!-- FICHA TÉCNICA STICKY -->
+  <div class="inner-panel inner-panel--bordered">
+    <div class="editorial-sticky">
+      <span class="section-kicker">01 / DETALLES DE MODALIDAD</span>
+      <p style="font-size:1.1rem; line-height:1.45; margin:0;">{{ entrada.detalle }}</p>
 
-  <h2>Comprar</h2>
-  {% if error %}
-    <p class="aviso-error">{{ error }}</p>
-  {% endif %}
+      <div class="price-callout">
+        {{ "%.2f"|format(entrada.precio) }} €
+      </div>
+      <span class="mono-meta" style="color: var(--ink-muted);">PRECIO POR ENTRADA · IVA INCLUIDO</span>
 
-  <form class="compra" method="post" action="/entradas/{{ entrada.id }}/comprar">
-    <label>Cantidad
-      <input type="number" name="cantidad" min="1"
-             max="{{ [entrada.max_por_compra, entrada.plazas_libres]|min }}"
-             value="{{ valores.cantidad or 1 }}" required>
-    </label>
-    <label>Nombre y apellidos
-      <input type="text" name="nombre" maxlength="60" value="{{ valores.nombre or '' }}" required>
-    </label>
-    <label>Correo electrónico
-      <input type="email" name="correo" maxlength="100" value="{{ valores.correo or '' }}" required>
-    </label>
-    <button class="boton" type="submit">Comprar</button>
-  </form>
-{% endif %}
+      <div style="margin-top:1.25rem; padding-top:1.25rem; border-top: var(--border); display:grid; gap:0.5rem;">
+        {% if entrada.plazas_libres == 0 %}
+          <span class="mono-tag">AGOTADA</span>
+        {% else %}
+          <span class="mono-meta">DISPONIBILIDAD: <strong>Quedan {{ entrada.plazas_libres }} de {{ entrada.plazas_totales }}</strong></span>
+          <span class="mono-meta">LÍMITE OPERACIÓN: <strong>Máximo {{ entrada.max_por_compra }} por compra</strong></span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULARIO DE COMPRA -->
+  <div class="inner-panel">
+    <span class="section-kicker">02 / FORMULARIO DE TAQUILLA</span>
+    <h2 style="margin:0.5rem 0 1.25rem; font-size:1.8rem; letter-spacing:-0.03em; text-transform:uppercase;">
+      COMPRAR ENTRADAS
+    </h2>
+
+    {% if entrada.plazas_libres == 0 %}
+      <div class="notice-box notice-box--error">
+        Esta modalidad está agotada en este momento. Si se anula alguna compra anterior, las plazas volverán a liberarse.
+      </div>
+      <button class="stamp-btn is-disabled" type="button" disabled>
+        <span>AGOTADA</span>
+      </button>
+    {% else %}
+      {% if error %}
+        <div class="notice-box notice-box--error" role="alert">
+          ERROR · {{ error }}
+        </div>
+      {% endif %}
+
+      <form class="editorial-form" method="post" action="/entradas/{{ entrada.id }}/comprar">
+        <div class="field-group">
+          <label class="field-label" for="campo-cantidad">Cantidad (1 — {{ [entrada.max_por_compra, entrada.plazas_libres]|min }})</label>
+          <input
+            id="campo-cantidad"
+            class="editorial-input"
+            type="number"
+            name="cantidad"
+            min="1"
+            max="{{ [entrada.max_por_compra, entrada.plazas_libres]|min }}"
+            value="{{ valores.cantidad or 1 }}"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="campo-nombre">Nombre y apellidos</label>
+          <input
+            id="campo-nombre"
+            class="editorial-input"
+            type="text"
+            name="nombre"
+            maxlength="60"
+            placeholder="Ej. Ane Etxeberria"
+            value="{{ valores.nombre or '' }}"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="campo-correo">Correo electrónico</label>
+          <input
+            id="campo-correo"
+            class="editorial-input"
+            type="email"
+            name="correo"
+            maxlength="100"
+            placeholder="nombre@dominio.com"
+            value="{{ valores.correo or '' }}"
+            required
+          >
+        </div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+          <button class="stamp-btn" type="submit">
+            <span>COMPRAR ENTRADA</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <a class="stamp-btn stamp-btn--secondary" href="/#entradas">
+            <span>CANCELAR</span>
+          </a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}
